@@ -13,9 +13,11 @@ local Workspace = game:GetService("Workspace")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local RE = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
-local RF = ReplicatedStorage:FindFirstChild("BF_RemoteFunctions")
 local Modules = ReplicatedStorage:FindFirstChild("Modules")
+
+-- Esperar a que los eventos existan (el servidor los crea al arrancar)
+local RE = ReplicatedStorage:WaitForChild("BF_RemoteEvents", 30)
+local RF = ReplicatedStorage:WaitForChild("BF_RemoteFunctions", 30)
 
 local MainController = {
 	State = {
@@ -67,6 +69,7 @@ function MainController:Handle(name, data)
 		self.State.InGame = true
 		self.State.Night = data.Night
 		self.State.Phase = "Prep"
+		self:HideLobby()
 		self:ShowHUD(data)
 		self:ShowNotification({ Text = "PREPARACIÓN: " .. data.PrepTime .. "s", Type = "Info" })
 
@@ -181,12 +184,28 @@ end
 
 function MainController:SetupInput()
 	UserInputService.InputBegan:Connect(function(input, gp)
+		-- ESPACIO en lobby: iniciar juego (ignorar gp porque Roblox lo usa para saltar)
+		if input.KeyCode == Enum.KeyCode.Space and not self.State.InGame then
+			warn("[DEBUG] Space presionado en lobby")
+			warn("[DEBUG] RE existe:", RE ~= nil)
+			if RE then
+				local ev = RE:FindFirstChild("StartGame")
+				warn("[DEBUG] StartGame existe:", ev ~= nil)
+				if ev then
+					ev:FireServer()
+					warn("[DEBUG] StartGame enviado al servidor")
+				end
+			end
+			return
+		end
+
 		if gp then return end
 
 		if input.KeyCode == Enum.KeyCode.Q then
 			self:ToggleCamera()
 		elseif input.KeyCode == Enum.KeyCode.E and self.State.InGame then
-			RE:FindFirstChild("PlayerNoise"):FireServer({ Type = "Footstep", Intensity = 0.2 })
+			local ev = RE:FindFirstChild("PlayerNoise")
+			if ev then ev:FireServer({ Type = "Footstep", Intensity = 0.2 }) end
 		elseif input.KeyCode == Enum.KeyCode.F then
 			self:Interact()
 		elseif input.KeyCode == Enum.KeyCode.Tab then
@@ -194,7 +213,8 @@ function MainController:SetupInput()
 		elseif input.KeyCode == Enum.KeyCode.Escape then
 			self:TogglePause()
 		elseif input.KeyCode == Enum.KeyCode.LeftControl and self.State.InGame then
-			RE:FindFirstChild("ExtractionStart"):FireServer()
+			local ev = RE:FindFirstChild("ExtractionStart")
+			if ev then ev:FireServer() end
 		end
 	end)
 end
@@ -204,7 +224,8 @@ function MainController:RunLoop()
 		while task.wait(0.5) do
 			if self.State.InGame then
 				self.State.Tension = math.max(0, self.State.Tension - 0.5)
-				RE:FindFirstChild("PlayerNoise"):FireServer({ Type = "Breathing", Intensity = 0.02 })
+				local ev = RE:FindFirstChild("PlayerNoise")
+				if ev then ev:FireServer({ Type = "Breathing", Intensity = 0.02 }) end
 			end
 		end
 	end)
@@ -230,6 +251,11 @@ end
 function MainController:ShowLobby()
 	local gui = playerGui:FindFirstChild("BF_LobbyUI")
 	if gui then gui.Enabled = true end
+end
+
+function MainController:HideLobby()
+	local gui = playerGui:FindFirstChild("BF_LobbyUI")
+	if gui then gui.Enabled = false end
 end
 
 function MainController:ShowNotification(data)
@@ -299,7 +325,8 @@ end
 function MainController:ToggleCamera()
 	if not self.State.InGame then return end
 	if self.State.Phase ~= "Active" then return end
-	RE:FindFirstChild("OpenCamera"):FireServer()
+	local ev = RE:FindFirstChild("OpenCamera")
+	if ev then ev:FireServer() end
 end
 
 function MainController:ToggleInventory()

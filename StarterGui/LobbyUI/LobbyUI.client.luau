@@ -4,8 +4,21 @@ local player = Players.LocalPlayer
 local gui = script.Parent
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RE = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
-local RF = ReplicatedStorage:FindFirstChild("BF_RemoteFunctions")
+
+local RE = nil
+local Ready = false
+
+local function FireEvent(name, ...)
+	if not Ready then return end
+	local ev = RE:FindFirstChild(name)
+	if ev then ev:FireServer(...) end
+end
+
+-- Inicializar conexiones en segundo plano
+task.spawn(function()
+	RE = ReplicatedStorage:WaitForChild("BF_RemoteEvents", 30)
+	Ready = true
+end)
 
 gui.Name = "BF_LobbyUI"
 gui.ResetOnSpawn = false
@@ -107,20 +120,28 @@ local function Build()
 	stats.Parent = bg
 
 	readyBtn.MouseButton1Click:Connect(function()
-		RE:FindFirstChild("StartGame"):FireServer()
+		FireEvent("StartGame")
 	end)
 
 	UserInputService = game:GetService("UserInputService")
 	UserInputService.InputBegan:Connect(function(input)
 		if input.KeyCode == Enum.KeyCode.Space then
-			RE:FindFirstChild("StartGame"):FireServer()
+			FireEvent("StartGame")
 		end
 	end)
 end
 
 Build()
 
-local event = Instance.new("BindableEvent")
-event.Name = "OnClientEvent"
-event.Parent = script
-event.Event:Connect(function(data) end)
+-- Ocultar Lobby cuando empiece la noche (backup, MainController tambien lo hace)
+task.spawn(function()
+	local r = ReplicatedStorage:WaitForChild("BF_RemoteEvents", 30)
+	if r then
+		local ev = r:FindFirstChild("NightStart")
+		if ev then
+			ev.OnClientEvent:Connect(function(data)
+				gui.Enabled = false
+			end)
+		end
+	end
+end)

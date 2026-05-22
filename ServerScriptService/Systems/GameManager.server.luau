@@ -8,8 +8,40 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local RE = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
-local RF = ReplicatedStorage:FindFirstChild("BF_RemoteFunctions")
+-- Auto-crear folders si no existen (para que InitRemoteEvents no sea obligatorio)
+local function EnsureFolder(name)
+	local f = ReplicatedStorage:FindFirstChild(name)
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = name
+		f.Parent = ReplicatedStorage
+	end
+	return f
+end
+
+local function EnsureEvents()
+	local folder = EnsureFolder("BF_RemoteEvents")
+	local funcFolder = EnsureFolder("BF_RemoteFunctions")
+	local events = {"StartGame","EndGame","GameOver","ExtractionComplete","ReturnToLobby","PlayerReady","PlayerJoined","PlayerLeft","NightStart","NightEnd","NightUpdate","TimeRemaining","PrepPhase","PrepPhaseEnd","OpenCamera","CloseCamera","SwitchCamera","CameraFeed","CameraStatic","CameraGlitch","EnergyUpdate","EnergyLow","PowerOut","PowerRestore","DoorToggle","DoorState","DoorJam","DoorUnjam","VentState","VentNoise","VentBreach","VentRattle","TaskAssigned","TaskProgress","TaskComplete","TaskFailed","TaskListUpdate","CoopTaskSync","LootSpawn","LootPickup","LootDrop","InventoryUpdate","ItemUsed","OpenInventory","CloseInventory","ItemSelected","BrainrotMove","BrainrotState","BrainrotProximity","BrainrotAttack","BrainrotJumpscare","BrainrotDeath","BrainrotSpawned","BrainrotBuff","RandomEvent","EventWarning","EventEnd","ExtractionStart","ExtractionProgress","ExtractionCalled","PlaySound","StopSound","SetAudioLayer","PlayVoice","PlayTension","PlayBrainrotSound","PlayerHurt","PlayerHeal","PlayerStun","PlayerDeath","PlayerRespawn","PlayerNoise","PlayerRoomChanged","ShowHUD","ShowNotification","ShowSubtitle","ShowWarning","FlashScreen","TensionUpdate","CoopAction","CoopSync","PlayerTaskStarted","PlayerTaskCompleted","SaveData","LoadData","DataLoaded","CreditsUpdate","ShopItemBuy","ShopItemSell"}
+	for _, name in ipairs(events) do
+		if not folder:FindFirstChild(name) then
+			local ev = Instance.new("RemoteEvent")
+			ev.Name = name
+			ev.Parent = folder
+		end
+	end
+	local funcs = {"GetGameState","GetNightConfig","GetTasks","GetInventory","GetBrainrotStatus","GetPlayerData","GetShopItems","InteractObject","GetExtractionStatus"}
+	for _, name in ipairs(funcs) do
+		if not funcFolder:FindFirstChild(name) then
+			local fn = Instance.new("RemoteFunction")
+			fn.Name = name
+			fn.Parent = funcFolder
+		end
+	end
+end
+
+EnsureEvents()
+
 local Modules = ReplicatedStorage:FindFirstChild("Modules")
 
 local BrainrotData = require(Modules:FindFirstChild("BrainrotData"))
@@ -60,8 +92,29 @@ function GameManager:Start()
 	print("[BF] GameManager listo. Esperando jugadores...")
 end
 
+function GameManager:GetRF()
+	local f = ReplicatedStorage:FindFirstChild("BF_RemoteFunctions")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "BF_RemoteFunctions"
+		f.Parent = ReplicatedStorage
+	end
+	return f
+end
+
+function GameManager:GetRE()
+	local f = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "BF_RemoteEvents"
+		f.Parent = ReplicatedStorage
+	end
+	return f
+end
+
 function GameManager:SetupEvents()
-	for _, ev in ipairs(RE:GetChildren()) do
+	local evFolder = self:GetRE()
+	for _, ev in ipairs(evFolder:GetChildren()) do
 		if not ev:IsA("RemoteEvent") then continue end
 
 		if ev.Name == "StartGame" then
@@ -117,7 +170,8 @@ function GameManager:SetupEvents()
 end
 
 function GameManager:SetupFunctions()
-	for _, fn in ipairs(RF:GetChildren()) do
+	local fnFolder = self:GetRF()
+	for _, fn in ipairs(fnFolder:GetChildren()) do
 		if not fn:IsA("RemoteFunction") then continue end
 
 		if fn.Name == "GetGameState" then
@@ -747,14 +801,16 @@ function GameManager:ReturnToLobby(plr)
 end
 
 function GameManager:Fire(plr, name, data)
-	local ev = RE:FindFirstChild(name)
+	local folder = self:GetRE()
+	local ev = folder:FindFirstChild(name)
 	if ev and plr then
 		ev:FireClient(plr, data)
 	end
 end
 
 function GameManager:FireAll(name, data)
-	local ev = RE:FindFirstChild(name)
+	local folder = self:GetRE()
+	local ev = folder:FindFirstChild(name)
 	if ev then
 		ev:FireAllClients(data)
 	end

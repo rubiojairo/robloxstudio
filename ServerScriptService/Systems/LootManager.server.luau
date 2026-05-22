@@ -4,8 +4,33 @@
 ]]
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local RE = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
-local RF = ReplicatedStorage:FindFirstChild("BF_RemoteFunctions")
+
+local function GetRE()
+	local f = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "BF_RemoteEvents"
+		f.Parent = ReplicatedStorage
+	end
+	return f
+end
+
+local function GetRF()
+	local f = ReplicatedStorage:FindFirstChild("BF_RemoteFunctions")
+	if not f then
+		f = Instance.new("Folder")
+		f.Name = "BF_RemoteFunctions"
+		f.Parent = ReplicatedStorage
+	end
+	return f
+end
+
+local function FireClient(name, plr, data)
+	local folder = GetRE()
+	local ev = folder:FindFirstChild(name)
+	if ev and plr then ev:FireClient(plr, data) end
+end
+
 local Modules = ReplicatedStorage:FindFirstChild("Modules")
 
 local LootData = require(Modules:FindFirstChild("LootData"))
@@ -19,21 +44,23 @@ function LootManager:Init()
 end
 
 function LootManager:SetupShop()
-	local shopFunc = RF:FindFirstChild("GetShopItems")
+	local funcFolder = GetRF()
+	local shopFunc = funcFolder:FindFirstChild("GetShopItems")
 	if shopFunc then
 		shopFunc.OnServerInvoke = function(plr)
 			return self:GetShopItems()
 		end
 	end
 
-	local buyEv = RE:FindFirstChild("ShopItemBuy")
+	local evFolder = GetRE()
+	local buyEv = evFolder:FindFirstChild("ShopItemBuy")
 	if buyEv then
 		buyEv.OnServerEvent:Connect(function(plr, itemName)
 			self:BuyItem(plr, itemName)
 		end)
 	end
 
-	local sellEv = RE:FindFirstChild("ShopItemSell")
+	local sellEv = evFolder:FindFirstChild("ShopItemSell")
 	if sellEv then
 		sellEv.OnServerEvent:Connect(function(plr, itemName)
 			self:SellItem(plr, itemName)
@@ -84,8 +111,8 @@ function LootManager:BuyItem(plr, itemName)
 	pData.Stats.Credits -= found.Price
 	table.insert(pData.Inventory, itemName)
 
-	RE:FindFirstChild("CreditsUpdate"):FireClient(plr, pData.Stats.Credits)
-	RE:FindFirstChild("InventoryUpdate"):FireClient(plr, pData.Inventory)
+	FireClient("CreditsUpdate", plr, pData.Stats.Credits)
+	FireClient("InventoryUpdate", plr, pData.Inventory)
 	self:Notify(plr, "Compraste " .. itemName, "Success")
 end
 
@@ -103,8 +130,8 @@ function LootManager:SellItem(plr, itemName)
 			local price = math.floor(item.Value * 0.6)
 			pData.Stats.Credits += price
 
-			RE:FindFirstChild("CreditsUpdate"):FireClient(plr, pData.Stats.Credits)
-			RE:FindFirstChild("InventoryUpdate"):FireClient(plr, pData.Inventory)
+			FireClient("CreditsUpdate", plr, pData.Stats.Credits)
+			FireClient("InventoryUpdate", plr, pData.Inventory)
 			self:Notify(plr, "Vendiste " .. itemName .. " por $" .. price, "Success")
 			return
 		end
@@ -128,7 +155,7 @@ function LootManager:SpawnLootInRoom(roomName, night)
 end
 
 function LootManager:Notify(plr, text, msgType)
-	RE:FindFirstChild("ShowNotification"):FireClient(plr, {
+	FireClient("ShowNotification", plr, {
 		Text = text,
 		Type = msgType or "Info",
 	})

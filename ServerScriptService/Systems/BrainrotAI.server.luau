@@ -11,6 +11,35 @@ local Modules = ReplicatedStorage:FindFirstChild("Modules")
 local BrainrotData = require(Modules:FindFirstChild("BrainrotData"))
 local MapData = require(Modules:FindFirstChild("MapData"))
 
+local function EnsureEvents()
+	local folder = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "BF_RemoteEvents"
+		folder.Parent = ReplicatedStorage
+	end
+	local events = {"BrainrotMove","BrainrotState","BrainrotProximity","BrainrotAttack","BrainrotJumpscare","BrainrotDeath","BrainrotSpawned","BrainrotBuff","PlaySound","PlayVoice","PlayTension","PlayBrainrotSound","PlayerDeath","ShowNotification","ShowWarning","FlashScreen","ShowSubtitle"}
+	for _, name in ipairs(events) do
+		if not folder:FindFirstChild(name) then
+			local ev = Instance.new("RemoteEvent")
+			ev.Name = name
+			ev.Parent = folder
+		end
+	end
+end
+EnsureEvents()
+RE = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
+
+local function FireAll(name, data)
+	local ev = RE and RE:FindFirstChild(name)
+	if ev then ev:FireAllClients(data) end
+end
+
+local function FireClient(name, plr, data)
+	local ev = RE and RE:FindFirstChild(name)
+	if ev then ev:FireClient(plr, data) end
+end
+
 local BrainrotAI = {}
 
 local activeBrainrots = {}
@@ -218,7 +247,7 @@ function Brainrot:MoveToward(targetRoom, speed)
 	local prevRoom = self.CurrentRoom
 	self.CurrentRoom = rooms[nextIdx]
 
-	RE:FindFirstChild("BrainrotMove"):FireAllClients({
+	FireAll("BrainrotMove", {
 		Brainrot = self.Name,
 		From = prevRoom,
 		To = self.CurrentRoom,
@@ -248,7 +277,7 @@ function Brainrot:AppearBehind(plrData)
 	self.IsVisible = true
 	self.CurrentRoom = plrData.CurrentRoom
 
-	RE:FindFirstChild("BrainrotJumpscare"):FireClient(plrData.Player, {
+	FireClient("BrainrotJumpscare", plrData.Player, {
 		Brainrot = self.Name,
 		Type = "Appear",
 		Duration = 0.5,
@@ -261,12 +290,12 @@ function Brainrot:Attack(plrData)
 	plrData.Alive = false
 	self.Alive = false
 
-	RE:FindFirstChild("BrainrotAttack"):FireClient(plrData.Player, {
+	FireClient("BrainrotAttack", plrData.Player, {
 		Brainrot = self.Name,
 		Room = self.CurrentRoom,
 	})
 
-	RE:FindFirstChild("BrainrotJumpscare"):FireClient(plrData.Player, {
+	FireClient("BrainrotJumpscare", plrData.Player, {
 		Brainrot = self.Name,
 		Type = "Death",
 		Duration = self.Data.JumpscareDuration,
@@ -274,13 +303,13 @@ function Brainrot:Attack(plrData)
 	})
 
 	task.delay(self.Data.JumpscareDuration + 0.5, function()
-		RE:FindFirstChild("PlayerDeath"):FireClient(plrData.Player, {
+		FireClient("PlayerDeath", plrData.Player, {
 			Brainrot = self.Name,
 		})
 	end)
 
 	task.delay(2, function()
-		RE:FindFirstChild("BrainrotDeath"):FireAllClients({
+		FireAll("BrainrotDeath", {
 			Brainrot = self.Name,
 			Room = self.CurrentRoom,
 		})
@@ -291,7 +320,7 @@ function Brainrot:PlaySound(soundKey)
 	local audioData = require(Modules:FindFirstChild("AudioData"))
 	local sfx = audioData.GetBrainrotAudio(self.Name, soundKey)
 	if sfx then
-		RE:FindFirstChild("PlayBrainrotSound"):FireAllClients({
+		FireAll("PlayBrainrotSound", {
 			Brainrot = self.Name,
 			SoundKey = soundKey,
 			SoundId = sfx.Id,
@@ -301,7 +330,7 @@ function Brainrot:PlaySound(soundKey)
 end
 
 function Brainrot:PlayVoice(phrase, target)
-	RE:FindFirstChild("PlayVoice"):FireClient(target, {
+	FireClient("PlayVoice", target, {
 		Text = phrase,
 		Brainrot = self.Name,
 	})
@@ -314,7 +343,7 @@ function Brainrot:AmbientSound(name)
 		local audioData = require(Modules:FindFirstChild("AudioData"))
 		local sfx = audioData.GetBrainrotAudio(name, "Ambient")
 		if sfx then
-			RE:FindFirstChild("PlayBrainrotSound"):FireAllClients({
+			FireAll("PlayBrainrotSound", {
 				Brainrot = name,
 				SoundKey = "Ambient",
 				SoundId = sfx.Id,
@@ -338,10 +367,10 @@ function BrainrotAI:SpawnBrainrots(brainrotNames, night)
 				end
 				b.CurrentRoom = spawnRoom
 
-				RE:FindFirstChild("BrainrotSpawned"):FireAllClients({
-					Brainrot = name,
-					Room = b.CurrentRoom,
-				})
+			FireAll("BrainrotSpawned", {
+				Brainrot = name,
+				Room = b.CurrentRoom,
+			})
 				print("[BF] Brainrot spawn:", name, "en", b.CurrentRoom)
 			end
 		end
@@ -359,7 +388,7 @@ function BrainrotAI:SpawnAt(roomName)
 	if b then
 		b.CurrentRoom = roomName
 		activeBrainrots[name] = b
-		RE:FindFirstChild("BrainrotSpawned"):FireAllClients({
+		FireAll("BrainrotSpawned", {
 			Brainrot = name,
 			Room = roomName,
 		})
@@ -400,7 +429,7 @@ function BrainrotAI:StartAll(night, players)
 						local prev = brainrot.CurrentRoom
 						brainrot.CurrentRoom = rooms[idx]
 
-						RE:FindFirstChild("BrainrotMove"):FireAllClients({
+						FireAll("BrainrotMove", {
 							Brainrot = name,
 							From = prev,
 							To = brainrot.CurrentRoom,
@@ -413,7 +442,7 @@ function BrainrotAI:StartAll(night, players)
 					if not plrData.Alive then continue end
 					local dist = brainrot:DistanceTo(plrData)
 					if dist < 10 then
-						RE:FindFirstChild("BrainrotProximity"):FireClient(plrData.Player, {
+						FireClient("BrainrotProximity", plrData.Player, {
 							Brainrot = name,
 							Distance = dist,
 							Room = brainrot.CurrentRoom,
@@ -448,7 +477,7 @@ function BrainrotAI:StunAll(radius, duration)
 			end)
 		end
 	end
-	RE:FindFirstChild("ShowNotification"):FireAllClients({
+	FireAll("ShowNotification", {
 		Text = "EMP activado! Brainrots aturdidos!",
 		Type = "Success",
 	})

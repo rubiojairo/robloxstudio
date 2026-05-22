@@ -3,13 +3,19 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
-local EventFolder = Instance.new("Folder")
-EventFolder.Name = "BF_RemoteEvents"
-EventFolder.Parent = ReplicatedStorage
+local EventFolder = ReplicatedStorage:FindFirstChild("BF_RemoteEvents")
+if not EventFolder then
+	EventFolder = Instance.new("Folder")
+	EventFolder.Name = "BF_RemoteEvents"
+	EventFolder.Parent = ReplicatedStorage
+end
 
-local FuncFolder = Instance.new("Folder")
-FuncFolder.Name = "BF_RemoteFunctions"
-FuncFolder.Parent = ReplicatedStorage
+local FuncFolder = ReplicatedStorage:FindFirstChild("BF_RemoteFunctions")
+if not FuncFolder then
+	FuncFolder = Instance.new("Folder")
+	FuncFolder.Name = "BF_RemoteFunctions"
+	FuncFolder.Parent = ReplicatedStorage
+end
 
 local Events = {
 	-- Game flow
