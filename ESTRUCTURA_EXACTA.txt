@@ -1,0 +1,148 @@
+====================================================================
+BRAINROT FACILITY - ESTRUCTURA EXACTA PARA ROBLOX STUDIO
+====================================================================
+Copia esta estructura en el EXPLORER de Roblox Studio.
+Cada línea muestra: nombre del objeto [tipo de script]
+
+====================================================================
+1. REPLICATEDSTORAGE (compartido entre servidor y cliente)
+====================================================================
+
+ReplicatedStorage
+├── Modules [Folder]
+│   ├── BrainrotData [ModuleScript]  ← pegar BrainrotData.lua
+│   ├── NightData [ModuleScript]     ← pegar NightData.lua
+│   ├── TaskData [ModuleScript]      ← pegar TaskData.lua
+│   ├── LootData [ModuleScript]      ← pegar LootData.lua
+│   ├── EventData [ModuleScript]     ← pegar EventData.lua
+│   ├── AudioData [ModuleScript]     ← pegar AudioData.lua
+│   ├── CameraData [ModuleScript]    ← pegar CameraData.lua
+│   └── MapData [ModuleScript]       ← pegar MapData.lua
+│
+├── BF_RemoteEvents [Folder]
+│   └── InitRemoteEvents [Script]    ← pegar InitRemoteEvents.luau
+│                                      (EJECUTAR UNA SOLA VEZ)
+│
+└── BF_RemoteFunctions [Folder]
+    (se llena solo al ejecutar InitRemoteEvents)
+
+====================================================================
+2. SERVERSCRIPTService (solo servidor)
+====================================================================
+
+ServerScriptService
+└── Systems [Folder]
+    ├── GameManager [Script]         ← pegar GameManager.server.luau
+    ├── BrainrotAI [Script]          ← pegar BrainrotAI.server.luau
+    └── LootManager [Script]         ← pegar LootManager.server.luau
+
+¡IMPORTANTE! En ServerScriptService:
+- Los scripts son color GRIS (Script normal)
+- NO son LocalScript (azul) ni ModuleScript (violeta)
+
+====================================================================
+3. STARTERPLAYER (cada jugador al unirse)
+====================================================================
+
+StarterPlayer
+└── StarterPlayerScripts
+    ├── MainController [LocalScript]    ← pegar MainController.client.luau
+    └── AudioController [LocalScript]   ← pegar AudioController.client.luau
+
+¡IMPORTANTE! En StarterPlayerScripts:
+- Los scripts son color AZUL (LocalScript)
+- NO son Script gris ni ModuleScript
+
+====================================================================
+4. STARTERGUI (interfaces de usuario)
+====================================================================
+
+StarterGui
+├── BF_LobbyUI [ScreenGui]                  ← Crear ScreenGui
+│   └── LobbyUI [LocalScript]               ← pegar LobbyUI.client.luau
+│
+├── BF_HUD [ScreenGui]                      ← Crear ScreenGui
+│   └── HUD [LocalScript]                   ← pegar HUD.client.luau
+│
+├── BF_CameraUI [ScreenGui]                 ← Crear ScreenGui
+│   └── CameraUI [LocalScript]              ← pegar CameraUI.client.luau
+│
+├── BF_TaskUI [ScreenGui]                   ← Crear ScreenGui
+│   └── TaskUI [LocalScript]                ← pegar TaskUI.client.luau
+│
+├── BF_InventoryUI [ScreenGui]              ← Crear ScreenGui
+│   └── InventoryUI [LocalScript]           ← pegar InventoryUI.client.luau
+│
+├── BF_JumpscareUI [ScreenGui]              ← Crear ScreenGui
+│   └── JumpscareUI [LocalScript]           ← pegar JumpscareUI.client.luau
+│
+├── BF_GameOverUI [ScreenGui]               ← Crear ScreenGui
+│   └── GameOverUI [LocalScript]            ← pegar GameOverUI.client.luau
+│
+├── BF_ExtractionUI [ScreenGui]             ← Crear ScreenGui
+│   └── ExtractionUI [LocalScript]          ← pegar ExtractionUI.client.luau
+│
+├── BF_ShopUI [ScreenGui]                   ← Crear ScreenGui
+│   └── ShopUI [LocalScript]                ← pegar ShopUI.client.luau
+│
+└── BF_SettingsUI [ScreenGui]               ← Crear ScreenGui
+    └── SettingsUI [LocalScript]            ← pegar SettingsUI.client.luau
+
+¡IMPORTANTE! En StarterGui:
+- Los ScreenGui deben tener ResetOnSpawn = false
+  (click en el ScreenGui → Propiedades → ResetOnSpawn → desmarcar)
+- Los scripts adentro son color AZUL (LocalScript)
+
+====================================================================
+5. WORKSPACE (el mapa)
+====================================================================
+
+Workspace
+├── Rooms [Folder]         ← Aquí construyes las salas 3D
+├── Brainrots [Folder]     ← Aquí pones los modelos de enemigos
+├── Cameras [Folder]       ← Aquí pones las cámaras
+├── Doors [Folder]         ← Aquí pones las puertas
+├── Vents [Folder]         ← Aquí pones las rejillas
+├── Panels [Folder]        ← Aquí pones los paneles
+├── Triggers [Folder]      ← Aquí pones los triggers
+├── Loot [Folder]          ← Aquí pones los objetos
+└── Extraction [Folder]    ← Aquí pones el punto de extracción
+
+====================================================================
+RESUMEN DE TIPOS DE SCRIPT
+====================================================================
+
+┌─────────────┬────────────────┬──────────────────────────┐
+│   COLOR     │  TIPO          │  DÓNDE VA                │
+├─────────────┼────────────────┼──────────────────────────┤
+│ Violeta     │ ModuleScript   │ ReplicatedStorage/Modules│
+│ Gris        │ Script         │ ServerScriptService      │
+│ Azul        │ LocalScript    │ StarterPlayerScripts     │
+│ Azul        │ LocalScript    │ StarterGui (dentro de    │
+│             │                │   ScreenGui)             │
+│ Gris        │ Script         │ ReplicatedStorage (solo  │
+│             │                │   InitRemoteEvents)      │
+└─────────────┴────────────────┴──────────────────────────┘
+
+====================================================================
+PASO A PASO RÁPIDO
+====================================================================
+
+1. Abre Roblox Studio → Nuevo → Baseplate
+2. En ReplicatedStorage:
+   - Crea Folder "Modules" → adentro 8 ModuleScripts
+   - Crea Folder "BF_RemoteEvents" → adentro 1 Script
+3. En ServerScriptService:
+   - Crea Folder "Systems" → adentro 3 Scripts
+4. En StarterPlayerScripts:
+   - Crea 2 LocalScripts
+5. En StarterGui:
+   - Crea 10 ScreenGui → cada uno con 1 LocalScript adentro
+6. En Workspace:
+   - Crea los 9 Folders
+7. EJECUTA InitRemoteEvents UNA VEZ:
+   - Click en InitRemoteEvents → aprieta PLAY (o F8)
+   - Esto crea todos los eventos automáticamente
+8. Publica (File → Publish to Roblox) y juega
+
+====================================================================

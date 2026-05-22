@@ -1,0 +1,157 @@
+========================================
+BRAINROT FACILITY - GUÍA DE INSTALACIÓN
+========================================
+Montar en Roblox Studio (SIN Rojo)
+========================================
+
+PASO 1: Abrir Roblox Studio
+- Nuevo proyecto "Baseplate"
+
+PASO 2: ReplicatedStorage
+Click derecho en ReplicatedStorage → Insert Object:
+  - Folder "BF_RemoteEvents"
+  - Folder "BF_RemoteFunctions"
+  - Folder "Modules"
+
+Dentro de "Modules" → 8 ModuleScripts:
+  1. BrainrotData  → pegar código de ReplicatedStorage/Modules/BrainrotData.lua
+  2. NightData     → pegar código de ReplicatedStorage/Modules/NightData.lua
+  3. TaskData      → pegar código de ReplicatedStorage/Modules/TaskData.lua
+  4. LootData      → pegar código de ReplicatedStorage/Modules/LootData.lua
+  5. EventData     → pegar código de ReplicatedStorage/Modules/EventData.lua
+  6. AudioData     → pegar código de ReplicatedStorage/Modules/AudioData.lua
+  7. CameraData    → pegar código de ReplicatedStorage/Modules/CameraData.lua
+  8. MapData       → pegar código de ReplicatedStorage/Modules/MapData.lua
+
+PASO 3: ServerScriptService
+Click derecho → Insert Object → Folder "Systems"
+Dentro → 3 Scripts (nombre exacto):
+  1. GameManager  → pegar código de ServerScriptService/Systems/GameManager.server.luau
+  2. BrainrotAI   → pegar código de ServerScriptService/Systems/BrainrotAI.server.luau
+  3. LootManager  → pegar código de ServerScriptService/Systems/LootManager.server.luau
+
+PASO 4: ReplicatedStorage > BF_RemoteEvents
+Click derecho en BF_RemoteEvents → Insert Object → Script
+Nombre: InitRemoteEvents → pegar código de ReplicatedStorage/RemoteEvents/InitRemoteEvents.luau
+LUEGO: Click en ese script → Botón PLAY en Roblox Studio (ejecutar una vez para crear los eventos)
+Después de ejecutar, puedes borrar el script o dejarlo.
+
+PASO 5: StarterPlayer > StarterPlayerScripts
+Dentro → 2 LocalScripts:
+  1. MainController    → pegar StarterPlayer/StarterPlayerScripts/MainController.client.luau
+  2. AudioController   → pegar StarterPlayer/StarterPlayerScripts/AudioController.client.luau
+
+PASO 6: StarterGui
+Crear ScreenGuis (Insert Object → ScreenGui) con estos nombres y LocalScripts dentro:
+
+  1. "BF_LobbyUI"       → LocalScript con LobbyUI.client.luau
+  2. "BF_HUD"           → LocalScript con HUD.client.luau
+  3. "BF_CameraUI"      → LocalScript con CameraUI.client.luau
+  4. "BF_TaskUI"        → LocalScript con TaskUI.client.luau
+  5. "BF_InventoryUI"   → LocalScript con InventoryUI.client.luau
+  6. "BF_JumpscareUI"   → LocalScript con JumpscareUI.client.luau
+  7. "BF_GameOverUI"    → LocalScript con GameOverUI.client.luau
+  8. "BF_ExtractionUI"  → LocalScript con ExtractionUI.client.luau
+  9. "BF_ShopUI"        → LocalScript con ShopUI.client.luau
+  10. "BF_SettingsUI"   → LocalScript con SettingsUI.client.luau
+
+IMPORTANTE: Cada ScreenGui debe tener ResetOnSpawn = false (marcar en propiedades)
+
+PASO 7: Workspace
+Crear carpetas (Folders) en Workspace:
+  - Rooms
+  - Brainrots (modelos de enemigos)
+  - Cameras (cámaras de seguridad)
+  - Doors (puertas)
+  - Vents (ventilaciones)
+  - Panels (paneles)
+  - Triggers (zonas)
+  - Loot (objetos)
+  - Extraction (punto de extracción)
+
+PASO 8: PRUEBA
+1. Publicar el juego (File > Publish to Roblox)
+2. Entrar al juego
+3. Deberías ver el LOBBY con el botón PREPARADO
+4. Presiona ESPACIO o haz clic en PREPARADO
+5. Comienza la NOCHE 1 con 30s de preparación
+6. Luego fase activa: aparecen Brainrots y tareas
+7. Completa tareas, recoge loot, sobrevive
+8. Cuando termine el tiempo, extrae en el punto indicado
+
+========================================
+ESTRUCTURA COMPLETA (24 archivos)
+========================================
+
+ServerScriptService/Systems/ (3)
+  GameManager.server.luau      ~21KB - Núcleo del juego
+  BrainrotAI.server.luau       ~12KB - IA de 6 Brainrots
+  LootManager.server.luau       ~4KB - Inventario y tienda
+
+ReplicatedStorage/ (9)
+  Modules/
+    BrainrotData.lua            ~7KB - 6 Brainrots + curva dificultad
+    NightData.lua               ~3KB - Sistema infinito de noches
+    TaskData.lua                ~5KB - 10 tipos de tareas
+    LootData.lua                ~6KB - 13 objetos + rarity
+    EventData.lua               ~3KB - 12 eventos + 3 raros
+    AudioData.lua               ~3KB - Sonidos y ambientes
+    CameraData.lua              ~2KB - 12 cámaras
+    MapData.lua                 ~3KB - 20 salas + peligros
+  RemoteEvents/
+    InitRemoteEvents.luau       ~3KB - Crea 50+ RemoteEvents
+
+StarterPlayer/StarterPlayerScripts/ (2)
+  MainController.client.luau   ~10KB - Hub central de eventos
+  AudioController.client.luau   ~2KB - Reproducción de sonido
+
+StarterGui/ (10 ScreenGuis)
+  LobbyUI/LobbyUI.client.luau        ~4KB
+  HUD/HUD.client.luau               ~12KB
+  CameraUI/CameraUI.client.luau      ~3KB
+  TaskUI/TaskUI.client.luau          ~4KB
+  InventoryUI/InventoryUI.client.luau ~3KB
+  JumpscareUI/JumpscareUI.client.luau ~2KB
+  GameOverUI/GameOverUI.client.luau  ~2KB
+  ExtractionUI/ExtractionUI.client.luau ~2KB
+  ShopUI/ShopUI.client.luau          ~2KB
+  SettingsUI/SettingsUI.client.luau  ~3KB
+
+========================================
+SISTEMA DE NOCHES INFINITO
+========================================
+- Sin límite de noches
+- Cada noche +3% agresión, +5% velocidad, -3s spawn rate
+- Nuevos Brainrots aparecen según la noche avanza
+- Tareas más difíciles, más loot, mejores rewards
+- Drenaje de energía aumenta cada noche
+- Eventos más frecuentes
+
+========================================
+6 BRAINROTS CON IA ÚNICA
+========================================
+1. Sigma      - Stalker: lento, pero si lo miras carga
+2. Skibidi    - SoundHunter: sigue el ruido de tu micrófono
+3. Italian    - Mimic: imita voces de jugadores
+4. NPC Live   - TaskHaunter: aparece cuando haces tareas
+5. Queen      - Coordinator: buffea a todos los Brainrots
+6. Gooner     - Distracted: siempre te sigue, lento pero constante
+
+========================================
+CONTROLES
+========================================
+Q             - Abrir/Cerrar cámaras
+F             - Interactuar
+TAB           - Inventario
+CTRL          - Extracción (en punto de extracción)
+ESPACIO       - Listo en lobby
+ESC           - Pausa
+
+========================================
+PRÓXIMOS PASOS
+========================================
+1. Reemplazar "rbxassetid://0" con IDs de audio reales
+2. Construir el mapa 3D con las 20 salas
+3. Insertar modelos de Brainrots en Workspace/Brainrots/
+4. Configurar DataStore "BF_PlayerData" en Creator Dashboard
+5. Probar con amigos en multiplayer
